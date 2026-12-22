@@ -1081,6 +1081,16 @@ OVERLAY = {
                         "Launcher 132 MB, Social Club 68 MB through a whole RDR2 session). Larger uploads still get a "
                         "block of their own; each named program logs one [small-rings] line. Unset or 0 (default): "
                         "32 MB, as before. Set it in the game's own file; read when the program starts."},
+    # Native 32-bit D3D9. Leave the key absent to keep the ordinary shim.
+    "env.MADEIRA_NFSW_BATCH": {"category": "Direct3D 9/10/11 (DXMT)",
+                "title": "Need for Speed World indexed draws",
+                "kind": "choice", "default": "",
+                "choices": [("", "Default"), ("0", "Test without batching"), ("1", "Test with batching")],
+                "sources": ["build/dxmt-patches/0002-d3d9-nfsw-batch.patch"],
+                "note": "Experimental. Only affects nfsw.exe with native Direct3D 9. Both test modes keep "
+                        "the device alive while its resources are in use. Batching sends up to eight draws "
+                        "together and can report errors late. Restart the game after changing this setting. "
+                        "Look for [nfsw-batch] in the log."},
     # DXMT's Direct3D 9 index buffers read it (dxmt, build/dxmt-patches/0001-d3d9-index-range-per-draw.patch).
     "env.MADEIRA_D3D9_INDEX_RANGE": {"category": "Direct3D 9/10/11 (DXMT)",
                 "title": "Direct3D 9: upload only the index bytes a draw reads",
