@@ -15,6 +15,9 @@ cmake --build out/perf --parallel 3
 
 CI runs for relevant pushes to `main` or `perf/**`, pull requests and
 manual dispatches. It uses CPU simulation and heap allocation tracking.
+Build each instrument separately. The C++ integration warms up a simulation
+run, while the memory build skips warmup. A successful Actions job only
+confirms upload. Check the CodSpeed report for eight rows per instrument.
 Compare the same row and the same metric across commits.
 Each measurement includes one fixed workload.
 
