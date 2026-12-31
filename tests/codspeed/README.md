@@ -12,7 +12,9 @@ cmake --build out/perf --parallel 3
 ./out/perf/madeira_bench
 ```
 
-The CI job uses CPU simulation. Compare the same row across commits.
+CI runs for relevant pushes to `main` or `perf/**`, pull requests and
+manual dispatches. It uses CPU simulation and heap allocation tracking.
+Compare the same row and the same metric across commits.
 Each measurement includes one fixed workload.
 
 | Row | Work per measurement |

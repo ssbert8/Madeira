@@ -2,9 +2,12 @@ name: CodSpeed
 
 on:
   push:
+    branches: [main, 'perf/**']
     paths:
       - '.github/workflows/codspeed.yml'
       - 'tests/codspeed/**'
+      - 'tests/host/check-gamepad.py'
+      - 'build/win32u-unix/driver_ios.c'
       - 'app/Madeira/Winios/WiniosGamepad.*'
       - 'app/Madeira/Winios/WiniosCursor.*'
       - 'dxmt'
@@ -12,6 +15,8 @@ on:
     paths:
       - '.github/workflows/codspeed.yml'
       - 'tests/codspeed/**'
+      - 'tests/host/check-gamepad.py'
+      - 'build/win32u-unix/driver_ios.c'
       - 'app/Madeira/Winios/WiniosGamepad.*'
       - 'app/Madeira/Winios/WiniosCursor.*'
       - 'dxmt'
@@ -20,7 +25,7 @@ on:
 permissions: {}
 
 concurrency:
-  group: codspeed-${{ github.ref }}
+  group: codspeed-${{ github.event.pull_request.head.repo.full_name || github.repository }}-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: true
 
 jobs:
@@ -44,8 +49,8 @@ jobs:
             -DCODSPEED_ROOT_DIR="$GITHUB_WORKSPACE" -DCODSPEED_MODE=simulation
           cmake --build out/perf --parallel 3 --target check_workloads madeira_bench
           ./out/perf/check_workloads
-      - name: Profile input and DXMT on the CPU
+      - name: Profile CPU work and heap allocations
         uses: CodSpeedHQ/action@01e9a8a1ba73bc29137fe35fcee980e6c565fe16 # v5.8.3
         with:
-          mode: simulation
+          mode: simulation,memory
           run: ./out/perf/madeira_bench
