@@ -31,6 +31,10 @@ concurrency:
 jobs:
   benchmarks:
     if: github.repository == 'ssbert8/Madeira'
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [simulation, memory]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -46,11 +50,11 @@ jobs:
         run: |
           python3 tests/host/check-gamepad.py
           cmake -S tests/codspeed -B out/perf -DCMAKE_BUILD_TYPE=RelWithDebInfo \
-            -DCODSPEED_ROOT_DIR="$GITHUB_WORKSPACE" -DCODSPEED_MODE=simulation
+            -DCODSPEED_ROOT_DIR="$GITHUB_WORKSPACE" -DCODSPEED_MODE=${{ matrix.mode }}
           cmake --build out/perf --parallel 3 --target check_workloads madeira_bench
           ./out/perf/check_workloads
-      - name: Profile CPU work and heap allocations
+      - name: Profile Madeira (${{ matrix.mode }})
         uses: CodSpeedHQ/action@01e9a8a1ba73bc29137fe35fcee980e6c565fe16 # v5.8.3
         with:
-          mode: simulation,memory
+          mode: ${{ matrix.mode }}
           run: ./out/perf/madeira_bench

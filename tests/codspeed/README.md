@@ -1,6 +1,7 @@
 # Madeira host benchmarks
 
-Run the **CodSpeed** workflow on GitHub Actions, or run these commands from the
+Run [CodSpeed](https://github.com/ssbert8/Madeira/actions/workflows/codspeed.yml)
+with **Run workflow** on GitHub, or run these commands from the
 repository root on Linux with CMake 3.20+, a C++20 compiler and Git.
 
 ```sh
@@ -20,9 +21,9 @@ Each measurement includes one fixed workload.
 | Row | Work per measurement |
 | --- | --- |
 | GamepadPoll | 128 reads of a connected XInput slot |
-| GamepadWriteRead/0, /1 | 128 write/read pairs, held button or alternating buttons |
-| CursorBurst/1, /8 | 64 snapshots, each following 1 or 8 position reports |
-| D3D9Batch/32, /4096 | Reserve, fill, compact, account for and release a sparse or dense operation vector |
+| GamepadWriteRead[0], [1] | 128 write/read pairs, held button or alternating buttons |
+| CursorBurst[1], [8] | 64 snapshots, each following 1 or 8 position reports |
+| D3D9Batch[32], [4096] | Reserve, fill, compact, account for and release a sparse or dense operation vector |
 | DXMTCommandList | Record, execute and reset 128 commands with synthetic integer work |
 
 The inputs are synthetic. The C transport, batch helpers and command list come
