@@ -1,0 +1,51 @@
+name: CodSpeed
+
+on:
+  push:
+    paths:
+      - '.github/workflows/codspeed.yml'
+      - 'tests/codspeed/**'
+      - 'app/Madeira/Winios/WiniosGamepad.*'
+      - 'app/Madeira/Winios/WiniosCursor.*'
+      - 'dxmt'
+  pull_request:
+    paths:
+      - '.github/workflows/codspeed.yml'
+      - 'tests/codspeed/**'
+      - 'app/Madeira/Winios/WiniosGamepad.*'
+      - 'app/Madeira/Winios/WiniosCursor.*'
+      - 'dxmt'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: codspeed-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  benchmarks:
+    if: github.repository == 'ssbert8/Madeira'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Fetch only the DXMT revision pinned by Madeira
+        run: git submodule update --init --depth 1 -- dxmt
+      - name: Check host input and build CPU benchmarks
+        run: |
+          python3 tests/host/check-gamepad.py
+          cmake -S tests/codspeed -B out/perf -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+            -DCODSPEED_ROOT_DIR="$GITHUB_WORKSPACE" -DCODSPEED_MODE=simulation
+          cmake --build out/perf --parallel 3 --target check_workloads madeira_bench
+          ./out/perf/check_workloads
+      - name: Profile input and DXMT on the CPU
+        uses: CodSpeedHQ/action@01e9a8a1ba73bc29137fe35fcee980e6c565fe16 # v5.8.3
+        with:
+          mode: simulation
+          run: ./out/perf/madeira_bench
